@@ -14,7 +14,7 @@ user-invocable: true
 
 # euromail.dev Integration Skill
 
-You are integrating euromail.dev — a GDPR-compliant transactional email API with EU data residency (Finland) — into the user's project.
+You are integrating euromail.dev, a transactional email API that stores email in Finland, into the user's project.
 
 > **For agents without the Claude Code skill system** (Cursor, Windsurf, Copilot, etc.):
 > Read this file top to bottom and follow the workflow steps. SDK examples, limits and
@@ -31,7 +31,7 @@ You are integrating euromail.dev — a GDPR-compliant transactional email API wi
 
 ## Workflow
 
-This skill performs a complete end-to-end setup. Follow every step — do not skip ahead.
+This skill performs a complete end-to-end setup. Follow every step. Do not skip ahead.
 
 ### Step 1: Detect Tech Stack
 
@@ -46,46 +46,46 @@ Check the project root for these files to determine the stack:
 | `wp-config.php`, `wp-load.php`, or a `wp-content/` directory | WordPress |
 | `composer.json` | PHP |
 
-If multiple are found, pick the primary one based on the project type (e.g. Rust project with a dashboard `package.json` → Rust). WordPress takes priority over the generic PHP row — a WordPress install gets the official plugin (Step 2), not the raw SDK, even if it also has a `composer.json`. Only ask the user if the stack is genuinely ambiguous.
+If multiple are found, pick the primary one based on the project type (e.g. Rust project with a dashboard `package.json` → Rust). WordPress takes priority over the generic PHP row: a WordPress install gets the official plugin (Step 2), not the raw SDK, even if it also has a `composer.json`. Only ask the user if the stack is genuinely ambiguous.
 
 If the thing that sends mail only has SMTP settings (a CMS, a device, a framework's mailer the user wants to keep), use the SMTP section further down instead of an SDK. Steps 3 to 5 still apply.
 
 ### Step 2: Install SDK
 
-**TypeScript/Node.js** — official SDK:
+**TypeScript/Node.js**: official SDK:
 ```bash
 npm install @euromail/sdk
 ```
 
-**Rust** — official crate:
+**Rust**: official crate:
 ```toml
 [dependencies]
 euromail = "0.8"
 ```
 
-**Python** — official package:
+**Python**: official package:
 ```bash
 pip install euromail
 ```
 
-**Go** — official module:
+**Go**: official module:
 ```bash
 go get github.com/kalle-works/euromail-go
 ```
 
-**PHP** — official package via Composer:
+**PHP**: official package via Composer:
 ```bash
 composer require euromail/euromail:^1.0
 ```
 No `composer.json` in the project? Fall back to raw HTTP with PHP's native HTTP client.
 
-**WordPress** — do not install the SDK directly. Install the official Euromail plugin instead: search "Euromail" under Plugins → Add New in wp-admin if it's live on wordpress.org yet, otherwise install the latest release zip from `https://github.com/kalle-works/euromail-wordpress/releases` (Plugins → Add New → Upload Plugin, or extract into `wp-content/plugins/`). Activate it, then go to **Euromail → Settings** and paste the API key (or define `EUROMAIL_API_KEY` in `wp-config.php`) — this covers Step 3 below. Every `wp_mail()` call — password resets, WooCommerce orders, form notifications — now routes through EuroMail automatically, so there is no integration code to write (skip Step 6). Domain verification (Step 4) still applies — an unverified domain sandboxes every send — and the plugin's own **Euromail → Send Test** page covers Step 5.
+**WordPress**: do not install the SDK directly. Install the official Euromail plugin instead: search "Euromail" under Plugins → Add New in wp-admin if it's live on wordpress.org yet, otherwise install the latest release zip from `https://github.com/kalle-works/euromail-wordpress/releases` (Plugins → Add New → Upload Plugin, or extract into `wp-content/plugins/`). Activate it, then go to **Euromail → Settings** and paste the API key (or define `EUROMAIL_API_KEY` in `wp-config.php`). This covers Step 3 below. Every `wp_mail()` call (password resets, WooCommerce orders, form notifications) now routes through EuroMail automatically, so there is no integration code to write (skip Step 6). Domain verification (Step 4) still applies, because an unverified domain sandboxes every send, and the plugin's own **Euromail → Send Test** page covers Step 5.
 
-**Other languages** — use raw HTTP with the language's native HTTP client.
+**Other languages**: use raw HTTP with the language's native HTTP client.
 
 ### Step 3: Setup API Key
 
-**Auto-detect in this order, without printing the key — stop at the first hit:**
+**Auto-detect in this order, without printing the key. Stop at the first hit:**
 
 1. Shell environment: `[ -n "$EUROMAIL_API_KEY" ]`
 2. Project `.env`: `grep -qsE '^(export[[:space:]]+)?EUROMAIL_API_KEY=.' .env`
@@ -131,7 +131,7 @@ curl -s -w '\n%{http_code}\n' https://api.euromail.dev/v1/account \
 
 ### Step 4: Add & Verify Sending Domain
 
-**Auto-detect the domain in this order — stop at the first hit:**
+**Auto-detect the domain in this order. Stop at the first hit:**
 
 1. Check existing verified domains on the account:
    ```bash
@@ -154,7 +154,7 @@ curl -s -w '\n%{http_code}\n' https://api.euromail.dev/v1/account \
 
 Once you have the domain, proceed:
 
-**4a. Check existing domains** — list domains to see if it's already added:
+**4a. Check existing domains**: list domains to see if it's already added:
 
 ```bash
 curl -s https://api.euromail.dev/v1/domains \
@@ -174,7 +174,7 @@ curl -s -X POST https://api.euromail.dev/v1/domains \
 
 Save the returned domain `id` and `dns_records` from the response.
 
-**4c. Show DNS records** — present the required DNS records clearly to the user:
+**4c. Show DNS records**: present the required DNS records clearly to the user:
 
 The API returns `dns_records` as a dict keyed by purpose (`dkim`, `spf`, `return_path`, `dmarc`), each with `type`, `host` and `value`. Show the values from the response, not from memory. They look like this:
 
@@ -189,20 +189,20 @@ Everything except DMARC sits under the `em.` subdomain, so the domain's existing
 
 Tell the user: "Add these DNS records at your domain registrar, then tell me when done so I can verify."
 
-**4d. Verify domain DNS** — once the user confirms records are added:
+**4d. Verify domain DNS**: once the user confirms records are added:
 
 ```bash
 curl -s -X POST https://api.euromail.dev/v1/domains/{DOMAIN_ID}/verify \
   -H "Authorization: Bearer $EUROMAIL_API_KEY" | python3 -m json.tool
 ```
 
-Show the verification results. If some checks fail, explain which records are missing and what to fix. DNS propagation can take minutes to hours — let the user know they can re-verify later.
+Show the verification results. If some checks fail, explain which records are missing and what to fix. DNS propagation can take minutes to hours. Let the user know they can re-verify later.
 
 If all critical checks pass (at minimum DKIM + return path), proceed to Step 5. If not, tell the user they can continue in sandbox mode (emails only delivered to account owner's email) and proceed anyway.
 
-**Gotcha — From address is the apex, not the `em.` subdomain.** The DKIM / SPF / return-path records live on `em.their-domain.tld` (euromail's `sending_subdomain`), which looks like it should be the From domain. It isn't — that subdomain is infrastructure, not a registered sender domain. Sending with `from: "noreply@em.their-domain.tld"` returns `403 SENDER_DOMAIN_NOT_REGISTERED`. Always send from the apex (`from: "noreply@their-domain.tld"`), or from a different subdomain you've explicitly registered as its own euromail domain.
+**Gotcha: the From address is the apex, not the `em.` subdomain.** The DKIM / SPF / return-path records live on `em.their-domain.tld` (euromail's `sending_subdomain`), which looks like it should be the From domain. It isn't. That subdomain is infrastructure, not a registered sender domain. Sending with `from: "noreply@em.their-domain.tld"` returns `403 SENDER_DOMAIN_NOT_REGISTERED`. Always send from the apex (`from: "noreply@their-domain.tld"`), or from a different subdomain you've explicitly registered as its own euromail domain.
 
-**4e. (Optional) Enable inbound mail on the domain** — skip unless the user wants to *receive* mail at `user@their-domain.tld` (agent mailboxes bound to the domain, inbound routes, `/v1/inbound`). The send-side DNS from 4a-4d does *not* enable inbound: it only sets up DKIM / SPF / bounce return-path, which is a different MX on a sending subdomain (e.g. `em.their-domain.tld`).
+**4e. (Optional) Enable inbound mail on the domain**: skip unless the user wants to *receive* mail at `user@their-domain.tld` (agent mailboxes bound to the domain, inbound routes, `/v1/inbound`). The send-side DNS from 4a-4d does *not* enable inbound: it only sets up DKIM / SPF / bounce return-path, which is a different MX on a sending subdomain (e.g. `em.their-domain.tld`).
 
 Inbound needs a separate MX record on the address's domain (apex or whatever subdomain you want mail for):
 
@@ -223,7 +223,7 @@ Send a test email to verify the full pipeline works. Use the SDK (not curl) to v
 
 Write a small test script appropriate for the stack and run it (substitute the resolved email for `TEST_RECIPIENT`, and export the key first as in Step 3):
 
-**TypeScript** — create `scripts/test-email.ts` (or `.js`):
+**TypeScript**: create `scripts/test-email.ts` (or `.js`):
 ```typescript
 import { EuroMail } from "@euromail/sdk";
 
@@ -240,7 +240,7 @@ const result = await euromail.sendEmail({
 console.log(`Email sent! ID: ${result.id}, Status: ${result.status}`);
 ```
 
-**Python** — create `scripts/test_email.py`:
+**Python**: create `scripts/test_email.py`:
 ```python
 import os
 from euromail import EuroMail
@@ -258,7 +258,7 @@ response = client.send_email(
 print(f"Email sent! ID: {response.id}, Status: {response.status}")
 ```
 
-**Rust** — create `examples/test_email.rs`. It also needs `tokio = { version = "1", features = ["macros", "rt-multi-thread"] }`:
+**Rust**: create `examples/test_email.rs`. It also needs `tokio = { version = "1", features = ["macros", "rt-multi-thread"] }`:
 ```rust
 use euromail::{EuroMail, SendEmailParams};
 

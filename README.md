@@ -1,6 +1,6 @@
 # euromail-skills
 
-Claude Code skills for [euromail.dev](https://euromail.dev) — GDPR-compliant transactional email API with EU data residency (Finland).
+Claude Code skills for [euromail.dev](https://euromail.dev), a transactional email API that stores email in Finland.
 
 ## Skills
 
@@ -50,7 +50,7 @@ mkdir -p ~/.claude/skills && \
 /euromail
 ```
 
-The skill will guide you through the full setup. You need a euromail API key — get one at [dashboard.euromail.dev/api-keys](https://dashboard.euromail.dev/api-keys).
+The skill will guide you through the full setup. You need a euromail API key. Get one at [dashboard.euromail.dev/api-keys](https://dashboard.euromail.dev/api-keys).
 
 ## Requirements
 
