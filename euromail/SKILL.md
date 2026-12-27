@@ -213,7 +213,7 @@ Inbound needs a separate MX record on the address's domain (apex or whatever sub
 
 Warn the user: adding MX on the apex catches *all* `@their-domain.tld` inbound. If their team already receives mail at that domain (Google Workspace, Fastmail, etc.), use an inbound subdomain (`mail.their-domain.tld`, `inbound.their-domain.tld`) instead and register that as a separate euromail domain.
 
-After publishing, re-verify with the same `/v1/domains/{id}/verify` call. On success `mx_verified` flips to `true`. The domain also needs `inbound_enabled`, for routes and mailboxes alike, and no API route sets it: ask the user to turn on inbound for the domain in the dashboard. Until both are set, mail to the domain is refused.
+After publishing, re-verify with the same `/v1/domains/{id}/verify` call. On success `mx_verified` flips to `true`. The domain also needs `inbound_enabled`, for routes and mailboxes alike, which you turn on with `PATCH /v1/domains/{id}` and `{"inbound_enabled": true}` (scope `domains:manage`) or in the dashboard. Until both are set, mail to the domain is refused.
 
 ### Step 5: Send Test Email
 
